@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BinPulse — Circular Waste Diversion, MRF Contamination &amp; EPA WARM Telemetry</title>
+    <meta
+      name="description"
+      content="Zero-server circular waste intelligence: instant MRF contamination trap detection, U.S. EPA WARM v16 CO2e diversion accounting, and campus/office waste audit simulator."
+    />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles/main.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <div class="brand">
+          <svg viewBox="0 0 32 32" width="28" height="28" fill="none" aria-hidden="true">
+            <rect width="32" height="32" rx="7" fill="#171A17"/>
+            <path d="M8 21L13 10H19L24 21" stroke="#4ADE80" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="16" cy="16" r="3" fill="#3B82F6"/>
+            <path d="M7 24H25" stroke="#F2F3EE" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <div>
+            <div class="brand-name">BinPulse</div>
+            <div class="brand-sub">Circular Waste Diversion &amp; EPA WARM v16 Telemetry</div>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <span class="pill-tag">EPA WARM v16 Factors</span>
+          <button type="button" id="btn-export-csv" class="btn-outline">Export Audit CSV</button>
+          <button type="button" id="btn-theme" class="icon-btn" aria-label="Toggle dark and light theme" title="Toggle theme">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container shell">
+      <!-- Industrial Telemetry Header -->
+      <section class="hero-grid">
+        <div class="hero-text">
+          <h1>Stop wish-cycling from sending entire recycling loads to the landfill.</h1>
+          <p>
+            Over 25% of curbside and campus recycling loads are rejected when plastic film, greasy boxes, coffee cups, or lithium batteries contaminate the stream. BinPulse classifies everyday items instantly, catches MRF rejection triggers, and quantifies exact diversion &amp; avoided CO<sub>2</sub>e using U.S. EPA WARM v16 factors.
+          </p>
+        </div>
+
+        <div class="mrf-status-panel" id="mrf-panel" aria-live="polite">
+          <div class="mrf-top">
+            <span class="mrf-label">MRF Load Inspection Verdict</span>
+            <span class="verdict-pill" id="mrf-verdict-pill">REJECTED</span>
+          </div>
+          <div class="telemetry-row">
+            <div class="metric-cell">
+              <span class="metric-k">Contamination</span>
+              <strong class="mono metric-v" id="kpi-contam">—</strong>
+              <span class="metric-hint">15% MRF reject limit</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-k">True Diversion</span>
+              <strong class="mono metric-v" id="kpi-diversion">—</strong>
+              <span class="metric-hint" id="kpi-mass">0 kg audited</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-k">Avoided CO<sub>2</sub>e</span>
+              <strong class="mono metric-v" id="kpi-co2">—</strong>
+              <span class="metric-hint" id="kpi-annual-co2">0 t/yr</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-k">Annual Savings</span>
+              <strong class="mono metric-v" id="kpi-savings">—</strong>
+              <span class="metric-hint">Tipping + fines</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Scenario & Action Controls -->
+      <section class="control-bar" aria-label="Facility audit scenarios">
+        <div class="scenario-group">
+          <button type="button" class="scenario-btn active" data-scenario="campus_dining">University Dining Hall</button>
+          <button type="button" class="scenario-btn" data-scenario="office_floor">Tech Office Floor</button>
+          <button type="button" class="scenario-btn" data-scenario="apartment_room">Residence Recycling Bay</button>
+        </div>
+        <div class="action-group">
+          <button type="button" id="btn-fix-all" class="btn-solid">Fix All Contamination Traps (Simulate)</button>
+          <button type="button" id="btn-reset-audit" class="btn-outline" hidden>Restore Raw Audit</button>
+        </div>
+      </section>
+
+      <div class="delta-banner" id="delta-banner" hidden>
+        <strong>Clean-Sort Remediation Active:</strong>
+        <span id="delta-summary">Contamination cleared.</span>
+      </div>
+
+      <!-- Main Two-Column Telemetry Workbench -->
+      <div class="workbench">
+        <!-- LEFT COLUMN: Instant Item Classifier + Contamination Diagnostics -->
+        <div class="col-stack">
+          <article class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Instant Material &amp; Contamination Classifier</h2>
+                <p class="panel-sub">Type any item (e.g., pizza box, plastic bag, vape, coffee cup, aluminum can) to check bin rules &amp; EPA WARM factor.</p>
+              </div>
+            </div>
+
+            <div class="search-row">
+              <label class="sr-only" for="item-search">Classify a waste item</label>
+              <input id="item-search" type="text" placeholder="Search item: pizza box, lithium battery, starbucks cup, plastic bag…" autocomplete="off" />
+            </div>
+
+            <div class="quick-chips">
+              <button type="button" class="chip" data-query="pizza box">Greasy pizza box</button>
+              <button type="button" class="chip" data-query="plastic bag">Plastic film bag</button>
+              <button type="button" class="chip" data-query="lithium battery">Lithium battery</button>
+              <button type="button" class="chip" data-query="coffee cup">Paper coffee cup</button>
+              <button type="button" class="chip" data-query="soda can">Aluminum can</button>
+              <button type="button" class="chip" data-query="pla cup">Compostable PLA cup</button>
+            </div>
+
+            <div id="classifier-results" class="classifier-results"></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Contamination &amp; Fire-Hazard Diagnostics</h2>
+                <p class="panel-sub">Items currently mis-sorted inside <strong id="facility-name">West Commons Student Dining</strong>.</p>
+              </div>
+              <span class="mono count-badge" id="issue-count-badge">0 issues</span>
+            </div>
+            <div id="issues-list" class="issues-list" aria-live="polite"></div>
+          </article>
+        </div>
+
+        <!-- RIGHT COLUMN: Visual Material-Stream Chart + Audit Ledger Table -->
+        <div class="col-stack">
+          <article class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Material Stream Mass Distribution (kg)</h2>
+                <p class="panel-sub">Measured mass across all five recovery &amp; disposal streams.</p>
+              </div>
+            </div>
+            <div id="stream-chart" class="stream-chart"></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Live Facility Waste Audit Ledger</h2>
+                <p class="panel-sub">Click any item's bin selector to re-sort live and watch MRF contamination &amp; CO<sub>2</sub>e recalculate.</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="audit-table">
+                <thead>
+                  <tr>
+                    <th>Material</th>
+                    <th>Qty</th>
+                    <th>Mass</th>
+                    <th>Placed Bin</th>
+                    <th>Status</th>
+                    <th>CO<sub>2</sub>e</th>
+                  </tr>
+                </thead>
+                <tbody id="audit-tbody"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <p>
+          <strong>Measurement Methodology:</strong> Carbon diversion uses U.S. EPA Waste Reduction Model (WARM v16) net emission factors comparing recycling/composting against landfilling. MRF load rejection models the industry 15% single-stream contamination threshold and lithium-battery fire exclusion.
+        </p>
+        <p class="mono">BinPulse · Arbiter Hacks V1 (Rethinking Waste Track) · Zero-Server · MIT License</p>
+      </div>
+    </footer>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>
