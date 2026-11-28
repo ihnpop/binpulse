@@ -4,6 +4,7 @@
 > Built for **Arbiter Hacks V1 — Rethinking Waste Theme Track**
 
 [![Live App](https://img.shields.io/badge/Live_Demo-GitHub_Pages-2F6F4E?style=flat-square)](https://ihnpop.github.io/binpulse/)
+[![Video Demo](https://img.shields.io/badge/YouTube-Demo_Video-DC2626?style=flat-square)](https://youtu.be/gp8FsOTEQG4)
 [![License](https://img.shields.io/badge/License-MIT-1D4ED8?style=flat-square)](./LICENSE)
 
 ![BinPulse Cover](./docs/cover.png)
